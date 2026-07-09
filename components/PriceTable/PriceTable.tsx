@@ -25,6 +25,7 @@ const priceRanges: PriceRange[] = [
   { startMonth: 1, startDay: 2, endMonth: 3, endDay: 31, price: 250, persons: 16, stay: 3 },
   { startMonth: 4, startDay: 1, endMonth: 4, endDay: 30, price: 280, persons: 16, stay: 3 },
   { startMonth: 5, startDay: 1, endMonth: 5, endDay: 31, price: 350, persons: 16, stay: 3 },
+  { year: 2027, startMonth: 5, startDay: 1, endMonth: 5, endDay: 31, price: 500, persons: 16, stay: 3 },
   { startMonth: 6, startDay: 1, endMonth: 6, endDay: 30, price: 550, persons: 16, stay: 3 },
   { startMonth: 7, startDay: 1, endMonth: 8, endDay: 31, price: 950, persons: 16, stay: 3 },
   { startMonth: 9, startDay: 1, endMonth: 9, endDay: 30, price: 420, persons: 16, stay: 3 },
