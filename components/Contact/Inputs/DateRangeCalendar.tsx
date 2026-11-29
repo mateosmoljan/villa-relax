@@ -1,6 +1,6 @@
 "use client";
 
-import { DateRange } from "react-date-range";
+import { DateRange, type RangeFocus } from "react-date-range";
 import "react-date-range/dist/styles.css";
 import "react-date-range/dist/theme/default.css";
 import enGB from "date-fns/locale/en-GB";
@@ -15,14 +15,18 @@ type Props = {
   state: CustomRange[];
   setState: (value: CustomRange[]) => void;
   calendarWidth: string;
-  disabledDates: Date[];
+  disabledDay: (date: Date) => boolean;
+  focusedRange: RangeFocus;
+  onRangeFocusChange: (focusedRange: RangeFocus) => void;
 };
 
 export default function DateRangeCalendar({
   state,
   setState,
   calendarWidth,
-  disabledDates,
+  disabledDay,
+  focusedRange,
+  onRangeFocusChange,
 }: Props) {
   return (
     <DateRange
@@ -30,12 +34,14 @@ export default function DateRangeCalendar({
       onChange={(item) => setState([item.selection as CustomRange])}
       moveRangeOnFirstSelection={false}
       ranges={state}
+      focusedRange={focusedRange}
+      onRangeFocusChange={onRangeFocusChange}
       className="relative bg-white z-20 "
       months={2}
       locale={enGB}
       direction={calendarWidth === "horizontal" ? "horizontal" : "vertical"}
       rangeColors={["#B29600"]}
-      disabledDates={disabledDates}
+      disabledDay={disabledDay}
       dateDisplayFormat="d.M.y"
     />
   );
