@@ -309,7 +309,10 @@
       "message": "Upit",
       "des": "Sadržaj ovog obrasca bit će izravno poslan na e-mail adresu vlasnika smještaja i koristi se isključivo za slanje upita o rezervaciji navedenog objekta.",
       "button": "Pošalji upit",
-      "sent": "Uspješno poslano"
+      "sent": "Uspješno poslano",
+      "min_stay": "Minimalni boravak je 3 noći.",
+      "unavailable_dates": "Odabrani termin uključuje zauzete datume.",
+      "max_guests": "Maksimalan broj gostiju je {count}."
     },
     "Contact_Info": {
       "contact_person": "Kontakt osoba",

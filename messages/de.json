@@ -309,7 +309,10 @@
       "message": "Anfrage",
       "des": "Der Inhalt dieses Formulars wird direkt an die E-Mail-Adresse des Eigentümers der Unterkunft gesendet und ausschließlich dazu verwendet, Anfragen zur Buchung der aufgeführten Unterkunft zu senden.",
       "button": "Anfrage senden",
-      "sent": "Erfolgreich gesendet"
+      "sent": "Erfolgreich gesendet",
+      "min_stay": "Der Mindestaufenthalt beträgt 3 Nächte.",
+      "unavailable_dates": "Die ausgewählten Daten enthalten nicht verfügbare Tage.",
+      "max_guests": "Die maximale Anzahl der Gäste beträgt {count}."
     },
     "Contact_Info": {
       "contact_person": "Ansprechpartner",

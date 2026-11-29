@@ -309,7 +309,10 @@
       "message": "Richiesta",
       "des": "Il contenuto di questo modulo verrà inviato direttamente all'indirizzo email del proprietario dell'alloggio e viene utilizzato esclusivamente per inviare richieste di prenotazione della proprietà elencata.",
       "button": "Invia Richiesta",
-      "sent": "Inviato con successo"
+      "sent": "Inviato con successo",
+      "min_stay": "Il soggiorno minimo è di 3 notti.",
+      "unavailable_dates": "Le date selezionate includono giorni non disponibili.",
+      "max_guests": "Il numero massimo di ospiti è {count}."
     },
     "Contact_Info": {
       "contact_person": "persona di contatto",

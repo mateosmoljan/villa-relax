@@ -1,7 +1,13 @@
 "use client";
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useMemo } from "react";
 import { FaCalendarAlt } from "react-icons/fa";
 import dynamic from "next/dynamic";
+import type { RangeFocus } from "react-date-range";
+import {
+  fullyBookedDayKeys,
+  isBeforeMinimumDeparture,
+  isFullyBookedDay,
+} from "@/lib/stayRules";
 
 interface CustomRange {
   startDate: Date | undefined;
@@ -9,14 +15,26 @@ interface CustomRange {
   key: string | undefined;
 }
 
+export type StaySelection = {
+  arrival: Date | null;
+  departure: Date | null;
+  touched: boolean;
+};
+
 const DateRangeCalendar = dynamic(() => import("./DateRangeCalendar"), {
   ssr: false,
 });
 
-function DataRangeComponent() {
+type Props = {
+  dateErrors?: string[];
+  onStayChange?: (stay: StaySelection) => void;
+};
+
+function DataRangeComponent({ dateErrors = [], onStayChange }: Props) {
   const dateRangeRef = useRef<HTMLDivElement>(null);
   const [activeDateRange, setActiveDateRange] = useState<boolean>(false);
   const [activateDate, setActivateDate] = useState<boolean>(false);
+  const [focusedRange, setFocusedRange] = useState<RangeFocus>([0, 0]);
   const [state, setState] = useState<CustomRange[]>([
     {
       startDate: new Date(),
@@ -28,6 +46,7 @@ function DataRangeComponent() {
   const [departureDate, setDepartureDate] = useState<string>("");
 
   const [calendarWidth, setCalendarWidth] = useState<string>("vertical");
+  const bookedDays = useMemo(() => fullyBookedDayKeys(), []);
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -56,36 +75,19 @@ function DataRangeComponent() {
     }
   }, [state]);
 
+  useEffect(() => {
+    onStayChange?.({
+      arrival: state[0].startDate ?? null,
+      departure: state[0].endDate ?? null,
+      touched: activateDate,
+    });
+  }, [state, activateDate, onStayChange]);
+
   const formatDate = (date: Date): string => {
     const day = date.getDate();
     const month = date.getMonth() + 1;
     const year = date.getFullYear();
     return `${day}.${month}.${year}`;
-  };
-
-  // const disabledDates: Date[] = [
-  //   new Date("2024-03-12"),
-  //   new Date("2024-04-15"),
-  // ];
-
-  const [disabledDateArray, setDisabledDateArray] = useState<Date[]>([]);
-
-  const getDisabledDates = (): Date[] => {
-    const disabledRanges = [
-      { startDate: new Date("2024-05-02"), endDate: new Date("2024-09-16") },
-    ];
-
-    const disabledDates: Date[] = [...disabledDateArray]; // Include dynamically added dates
-
-    disabledRanges.forEach((range) => {
-      let currentDate = new Date(range.startDate);
-      while (currentDate <= range.endDate) {
-        disabledDates.push(new Date(currentDate));
-        currentDate.setDate(currentDate.getDate() + 1);
-      }
-    });
-
-    return disabledDates;
   };
 
   useEffect(() => {
@@ -98,46 +100,73 @@ function DataRangeComponent() {
   }, []);
 
   useEffect(() => {
-    if (state[0].startDate !== state[0].endDate) {
+    if (
+      state[0].startDate &&
+      state[0].endDate &&
+      state[0].startDate.getTime() !== state[0].endDate.getTime()
+    ) {
       setActiveDateRange(false);
     }
   }, [state]);
 
-  const handleButtonClick = () => {
+  const openArrival = () => {
+    setFocusedRange([0, 0]);
     setActiveDateRange(true);
     setActivateDate(true);
+  };
+
+  const openDeparture = () => {
+    setFocusedRange([0, 1]);
+    setActiveDateRange(true);
+    setActivateDate(true);
+  };
+
+  const disabledDay = (date: Date) => {
+    if (isFullyBookedDay(date, bookedDays)) return true;
+
+    const arrival = state[0].startDate;
+    if (focusedRange[1] === 1 && arrival) {
+      return isBeforeMinimumDeparture(date, arrival);
+    }
+
+    return false;
   };
 
   return (
     <div className="w-full px-2">
       <div className="flex flex-row w-full gap-4">
         <button
+          type="button"
           className="text-grey3 border-solid border-2 bg-white font-Bold font-poppins mb-4 rounded-md justify-between items-center flex w-full py-[8.5px] px-[14px]"
-          onClick={handleButtonClick}
+          onClick={openArrival}
         >
           {activateDate ? (
             arrivalDate
           ) : (
             <span>
-              {/* {ContactData.data[0].arrival} */}
               Arrival*
             </span>
           )}
           <FaCalendarAlt />
         </button>
         <button
+          type="button"
           className="text-grey3 border-solid border-2  bg-white font-Bold font-poppins mb-4 rounded-md justify-between items-center flex w-full py-[8.5px] px-[14px]"
-          onClick={() => setActiveDateRange(!activeDateRange)}
+          onClick={openDeparture}
         >
           <span>
             {activateDate
               ? departureDate
-              : // ContactData.data[0].departure
-                "Departure*"}
+              : "Departure*"}
           </span>
           <FaCalendarAlt />
         </button>
       </div>
+      {dateErrors.map((message) => (
+        <p key={message} role="alert" className="mb-3 text-sm text-red-700">
+          {message}
+        </p>
+      ))}
       {activeDateRange && (
         <div
           ref={dateRangeRef}
@@ -148,7 +177,9 @@ function DataRangeComponent() {
               state={state}
               setState={setState}
               calendarWidth={calendarWidth}
-              disabledDates={getDisabledDates()}
+              disabledDay={disabledDay}
+              focusedRange={focusedRange}
+              onRangeFocusChange={setFocusedRange}
             />
           </div>
         </div>

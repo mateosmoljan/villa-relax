@@ -309,7 +309,10 @@
       "message": "Inquiry",
       "des": "The content of this form will be sent directly to the e-mail address of the owner of accommodation and is used exclusively for sending inquiries about booking of listed property.",
       "button": "Send Inquiry",
-      "sent": "Successfully sent"
+      "sent": "Successfully sent",
+      "min_stay": "Minimum stay is 3 nights.",
+      "unavailable_dates": "The selected dates include unavailable days.",
+      "max_guests": "Maximum number of guests is {count}."
     },
     "Contact_Info": {
       "contact_person": "contact person",

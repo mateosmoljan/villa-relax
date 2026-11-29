@@ -1,19 +1,80 @@
 "use client";
-import React, { FormEvent, useRef, useState } from "react";
+import { FormEvent, useCallback, useRef, useState } from "react";
 import HolidayHome from "./Inputs/HolidayHome";
 import Adults from "./Inputs/Adults";
 import Children from "./Inputs/Children";
 import { IoIosSend } from "react-icons/io";
-import DataRangeComponent from "./Inputs/DateRangeComponent";
+import DataRangeComponent, { StaySelection } from "./Inputs/DateRangeComponent";
 import emailjs from "@emailjs/browser";
+import { useLocale } from "next-intl";
 import "./style.css";
+import en from "@/messages/en.json";
+import de from "@/messages/de.json";
+import hr from "@/messages/hr.json";
+import it from "@/messages/it.json";
+import {
+  MAX_GUESTS,
+  exceedsGuestCapacity,
+  getStayIssues,
+  isSameDay,
+  parseFormDate,
+} from "@/lib/stayRules";
+
+const formCopy = { en, de, hr, it };
+
+function formMessage(locale: string, key: "min_stay" | "unavailable_dates" | "max_guests") {
+  const copy = formCopy[locale as keyof typeof formCopy] ?? formCopy.en;
+  return copy.Contact.Contact_Form[key].replace("{count}", String(MAX_GUESTS));
+}
 
 function ContactForm() {
   const form = useRef<HTMLFormElement>(null);
+  const locale = useLocale();
   const [messageSent, setMessageSent] = useState<boolean>(false);
+  const [submitAttempted, setSubmitAttempted] = useState(false);
+  const [guestError, setGuestError] = useState<string | null>(null);
+  const [stay, setStay] = useState<StaySelection>({
+    arrival: null,
+    departure: null,
+    touched: false,
+  });
+
+  const onStayChange = useCallback((next: StaySelection) => {
+    setStay(next);
+  }, []);
+
+  const dateIssues =
+    submitAttempted ||
+    (stay.touched &&
+      stay.arrival &&
+      stay.departure &&
+      !isSameDay(stay.arrival, stay.departure))
+      ? getStayIssues(stay.arrival, stay.departure)
+      : [];
+
+  const dateErrors = dateIssues.map((issue) =>
+    issue === "min_stay" ? formMessage(locale, "min_stay") : formMessage(locale, "unavailable_dates")
+  );
 
   const sendEmail = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    setSubmitAttempted(true);
+
+    const data = new FormData(e.currentTarget);
+    const arrival = parseFormDate(String(data.get("arrivalDate") ?? ""));
+    const departure = parseFormDate(String(data.get("departureDate") ?? ""));
+    const adults = Number(data.get("adults"));
+    const children = Number(data.get("children"));
+    const issues = getStayIssues(arrival, departure);
+    const tooManyGuests = exceedsGuestCapacity(adults, children);
+
+    setGuestError(tooManyGuests ? formMessage(locale, "max_guests") : null);
+
+    if (issues.length > 0 || tooManyGuests) {
+      setMessageSent(false);
+      return;
+    }
+
     setMessageSent(true);
 
     setTimeout(() => {
@@ -80,8 +141,13 @@ function ContactForm() {
             <Children />
           </div>
         </div>
+        {guestError ? (
+          <p role="alert" className="mb-3 px-2 text-sm text-red-700">
+            {guestError}
+          </p>
+        ) : null}
 
-        <DataRangeComponent />
+        <DataRangeComponent dateErrors={dateErrors} onStayChange={onStayChange} />
 
         <div className="flex w-full mb-4 px-2 ">
           <div className="w-full">
